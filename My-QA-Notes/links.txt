@@ -1,0 +1,40 @@
+For Claude-Skills like test-case-authority: https://github.com/rampstackco/claude-skills
+		============================================================================
+Start with a three-skill black-box stack: black-box-test to lock tests to acceptance criteria instead of source code, playwright-cli to drive the live UI (and inspect network calls), and api-test-suite-builder (or Playwright's APIRequestContext skill) to hit the live endpoints.
+When you only have a Jira ticket and a running staging or preview URL, repo-aware skills like ui-test (which reads git diff) won't help. The skills below work strictly from the outside against ticket text, OpenAPI/Swagger specs, or live browser snapshots. [1 (https://top-agent-skills.com/top-skills-for-testing-qa)]
+		----------------------------------------------------------------------------
+1. Turn the Jira Ticket into Black-Box Tests
+black-box-test
+Best for: Testing a ticket purely from the outside without reading implementation code or diffs.
+Install: npx -y skills add tmj-90/gaffer --skill black-box-test --agent claude-code
+Trade-off: Needs clear acceptance criteria on the ticket; if the Jira description is vague, pair it with a test-planning skill to surface missing edge cases first. [1 (https://www.skillsdirectory.com/skills/tmj-90-black-box-test)]
+test-case-authoring
+Best for: Mapping each Jira acceptance criterion to concrete test data, boundary/empty/error states, observable expected results, and required pass evidence.
+Source: rampstackco/claude-skills on GitHub (https://github.com/rampstackco/claude-skills/blob/main/skills/test-case-authoring/SKILL.md)
+Trade-off: Produces structured plans and matrices rather than executing requests on its own—use it as step one before running UI or API tools. [1 (https://github.com/rampstackco/claude-skills/blob/main/skills/test-case-authoring/SKILL.md)]
+		----------------------------------------------------------------------------
+2. Test the Live UI Without the Frontend Repo
+playwright-cli
+Best for: Opening a live staging URL, taking lightweight element-ref snapshots, clicking/filling forms, saving auth storage state, mocking requests, and recording traces.
+Install: playwright-cli install --skills (writes to .claude/skills/playwright-cli/)
+Why pick it over Playwright MCP: Keeps full accessibility trees and tool schemas out of your context window, cutting token use during multi-step ticket checks. [1 (https://playwright.dev/agent-cli/skills), 2 (https://playwright.aims-ai.com/blog/playwright-cli-claude-code), 3 (https://mcpservers.org/agent-skills/microsoft/playwright), 4 (https://www.skillsdirectory.com/skills/testdino-hq-playwright-cli)]
+lackeyjb/playwright-skill
+Best for: Ad-hoc natural-language UI checks when you don't own a test repo—it writes temporary scripts to /tmp and runs them against your target URL.
+Install: npx skills add lackeyjb/playwright-skill --skill playwright-skill--plugin --agent claude-code
+Trade-off: Scripts live in /tmp by default, so move passing specs into a standalone QA folder if you want to keep them for regression. [1 (https://claudecowork.im/resources/playwright-skill--plugin), 2 (https://gist.github.com/strelec00/b76230c45523a54597b6d115f78b80f7), 3 (https://agent-skills.cc/claude-skills/testing-security)]
+		----------------------------------------------------------------------------
+3. Test the API Without the Backend Repo
+Playwright API Testing
+Best for: Verifying REST and GraphQL endpoints via APIRequestContext using the same runner and auth state as your UI tests.
+Catalog: QASkills.sh Claude Code Testing Directory (https://qaskills.sh/skills-for/claude-code-testing)
+Trade-off: Ideal when you want one toolchain for both UI and API; if you already share Postman collections or OpenAPI files, pairing an API-specific suite builder skill saves manual request setup. [1 (https://qaskills.sh/skills-for/claude-code-testing)]
+API Security Testing
+Best for: Checking auth boundaries, broken object/function-level authorization (BOLA/BFLA), injection payloads, and rate limits against a non-production endpoint when backend code isn't visible.
+		----------------------------------------------------------------------------
+Catalog: QASkills.sh Claude Code Testing Directory
+Trade-off: Run active probes only against authorized staging/QA environments. [1 (https://qaskills.sh/skills-for/claude-code-testing)]
+Practical Workflow in an Empty QA Folder
+Create a standalone workspace folder (no app source required) and add a short CLAUDE.md with your staging base URL, API base URL, test user roles, and rules like asserting on observable UI text and response fields. [1 (https://qaskills.sh/blog/claude-code-test-automation-guide)]
+Pull or paste the Jira ticket (Description + Acceptance Criteria, plus an OpenAPI/Swagger URL or captured network request if testing APIs) and ask test-case-authoring or black-box-test to list happy, boundary, empty, and error scenarios. [1 (https://dev.to/tacoda/custom-skills-the-end-to-end-workflow-made-executable-i8i), 2 (https://github.com/rampstackco/claude-skills/blob/main/skills/test-case-authoring/SKILL.md)]
+Run live checks with playwright-cli or APIRequestContext, saving auth cookies/tokens with storage state once and keeping screenshots, response bodies, or trace files as ticket evidence. [1 (https://playwright.dev/agent-cli/skills), 2 (https://github.com/rampstackco/claude-skills/blob/main/skills/test-case-authoring/SKILL.md), 3 (https://qaskills.sh/skills-for/claude-code-testing)]
+If you share how you feed the ticket in (pasted text vs. Jira MCP) and whether you have an OpenAPI/Swagger spec or Postman collection, I can draft the exact CLAUDE.md and prompt template for this folder.
