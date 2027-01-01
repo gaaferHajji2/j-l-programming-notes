@@ -40,3 +40,5 @@ Run live checks with playwright-cli or APIRequestContext, saving auth cookies/to
 If you share how you feed the ticket in (pasted text vs. Jira MCP) and whether you have an OpenAPI/Swagger spec or Postman collection, I can draft the exact CLAUDE.md and prompt template for this folder.
 		----------------------------------------------------------------------------
 npx skills add davepoon/buildwithclaude -s qa-review-test-cases
+		----------------------------------------------------------------------------
+https://github.com/davepoon/buildwithclaude
